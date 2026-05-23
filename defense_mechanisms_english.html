@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Defense Mechanisms</title>
+ <style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, sans-serif;
+    direction: ltr;
+    background: #0f1115;
+    color: #f1f1f1;
+    padding: 1rem;
+  }
+
+  .container {
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 1rem 0;
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    text-align: center;
+    color: #ffffff;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: #9aa3af;
+    text-align: center;
+    margin-bottom: 1.2rem;
+  }
+
+  .search-bar input {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid #2d333b;
+    background: #181b22;
+    color: #f1f1f1;
+    font-size: 15px;
+    direction: ltr;
+    font-family: Arial, sans-serif;
+    margin-bottom: 1rem;
+  }
+
+  .search-bar input::placeholder {
+    color: #777;
+  }
+
+  .level-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1rem;
+  }
+
+  .tab {
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid #333;
+    background: #1a1d24;
+    color: #bbb;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    transition: all 0.15s;
+  }
+
+  .tab.active {
+    border: 2px solid;
+    font-weight: bold;
+  }
+
+  .tab.mature.active {
+    background: #16311d;
+    color: #8ee59b;
+    border-color: #3fa34d;
+  }
+
+  .tab.neurotic.active {
+    background: #3b2d0d;
+    color: #ffd56a;
+    border-color: #ffb300;
+  }
+
+  .tab.immature.active {
+    background: #3d1527;
+    color: #ff8ab5;
+    border-color: #e91e63;
+  }
+
+  .tab.all.active {
+    background: #1e293b;
+    color: #dbeafe;
+    border-color: #4f6fd6;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+    gap: 12px;
+  }
+
+  .card {
+    background: #181b22;
+    border: 1px solid #2a2e38;
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+
+  .card:hover {
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    transform: translateY(-2px);
+  }
+
+  .card.expanded.mature {
+    border: 2px solid #3fa34d;
+  }
+
+  .card.expanded.neurotic {
+    border: 2px solid #ffb300;
+  }
+
+  .card.expanded.immature {
+    border: 2px solid #e91e63;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .badge.mature {
+    background: #16311d;
+    color: #8ee59b;
+  }
+
+  .badge.neurotic {
+    background: #3b2d0d;
+    color: #ffd56a;
+  }
+
+  .badge.immature {
+    background: #3d1527;
+    color: #ff8ab5;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: bold;
+    color: #fff;
+    flex: 1;
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+    color: #9aa3af;
+    margin-top: 3px;
+  }
+
+  .arrow {
+    font-size: 12px;
+    color: #777;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .arrow.open {
+    transform: rotate(180deg);
+  }
+
+  .card-body {
+    margin-top: 12px;
+    border-top: 1px solid #2a2e38;
+    padding-top: 12px;
+    display: none;
+  }
+
+  .card-body.show {
+    display: block;
+  }
+
+  .section-label {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 3px;
+    margin-top: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .section-label:first-child {
+    margin-top: 0;
+  }
+
+  .section-text {
+    font-size: 14px;
+    color: #ddd;
+    line-height: 1.75;
+  }
+
+  .example-box {
+    background: #11141a;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #ccc;
+    line-height: 1.75;
+    margin-top: 4px;
+    border-left: 3px solid #444;
+  }
+
+  .example-box.mcq {
+    border-left-color: #4f6fd6;
+    background: #151c2f;
+    color: #dbeafe;
+    font-style: normal;
+  }
+
+  .keyword-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+  }
+
+  .kw {
+    font-size: 12px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #20242d;
+    color: #ccc;
+    border: 1px solid #333;
+  }
+
+  .no-results {
+    text-align: center;
+    color: #888;
+    padding: 2rem;
+    font-size: 14px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1rem;
+    justify-content: center;
+  }
+
+  .legend-item {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .legend-item.mature {
+    background: #16311d;
+    color: #8ee59b;
+  }
+
+  .legend-item.neurotic {
+    background: #3b2d0d;
+    color: #ffd56a;
+  }
+
+  .legend-item.immature {
+    background: #3d1527;
+    color: #ff8ab5;
+  }
+
+  .footer-credit {
+    text-align: center;
+    margin-top: 2rem;
+    color: #777;
+    font-size: 12px;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🧠 Defense Mechanisms</h1>
+  <p class="subtitle">Click on any card to view details and examples</p>
+
+  <div class="legend">
+    <span class="legend-item mature">Mature — Healthy & Beneficial</span>
+    <span class="legend-item neurotic">Neurotic — Common but Suboptimal</span>
+    <span class="legend-item immature">Immature — Pathological & Harmful</span>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search for a defense mechanism..." oninput="render()" />
+  </div>
+
+  <div class="level-tabs">
+    <div class="tab all active" onclick="setFilter('all',this)">All</div>
+    <div class="tab mature"   onclick="setFilter('mature',this)">Mature</div>
+    <div class="tab neurotic" onclick="setFilter('neurotic',this)">Neurotic</div>
+    <div class="tab immature" onclick="setFilter('immature',this)">Immature</div>
+  </div>
+
+  <div class="cards-grid" id="cardsContainer"></div>
+</div>
+<div class="footer-credit">
+  Humble project by Ziyad - R1
+</div>
+
+<script>
+const data = [
+  // ========== MATURE ==========
+  {
+    level: "mature",
+    levelEn: "Mature",
+    name: "Sublimation",
+    en: "Sublimation",
+    keyword: ["Redirecting energy", "Creativity", "Healthiest mechanism"],
+    core: "Channeling unacceptable impulses or feelings (such as aggression or sexual desire) into socially acceptable and productive behaviors. Considered the most mature and healthy defense mechanism.",
+    example: "A person feeling intense anger takes up boxing or an intense sport. Or someone dealing with grief becomes an artist or writer.",
+    mcq: "A failing student becomes a professional athlete and channels all his energy into sports — Sublimation"
+  },
+  {
+    level: "mature",
+    levelEn: "Mature",
+    name: "Altruism",
+    en: "Altruism",
+    keyword: ["Helping others", "Relieving guilt", "Positive"],
+    core: "Relieving feelings of guilt or internal anxiety by genuinely and positively helping others.",
+    example: "A former drug addict volunteers at rehabilitation centers to help other addicts.",
+    mcq: "A doctor who spends his vacations treating patients in impoverished areas — Altruism"
+  },
+  {
+    level: "mature",
+    levelEn: "Mature",
+    name: "Humor",
+    en: "Humor",
+    keyword: ["Laughing through pain", "Tension relief", "Healthy"],
+    core: "Using humor to cope with difficult or painful situations without denying them, which reduces the intensity of stress.",
+    example: "A patient given a difficult diagnosis says with a smile: 'At least now I finally know what's wrong with me!'",
+    mcq: "A patient jokes with the medical team during a painful procedure to ease his tension — Humor"
+  },
+  {
+    level: "mature",
+    levelEn: "Mature",
+    name: "Suppression",
+    en: "Suppression",
+    keyword: ["Conscious postponement", "Deal with it later", "Conscious"],
+    core: "Deliberately and consciously postponing dealing with distressing feelings until an appropriate time (the opposite of unconscious Repression).",
+    example: "A doctor receives bad personal news but consciously decides: 'I'll think about this after my shift is over.'",
+    mcq: "An employee knows his wife is ill but deliberately postpones thinking about it until after an important meeting — Suppression"
+  },
+  {
+    level: "mature",
+    levelEn: "Mature",
+    name: "Anticipation",
+    en: "Anticipation",
+    keyword: ["Planning ahead", "Preparing for pain", "Realistic"],
+    core: "Realistic planning and mental preparation for anticipated painful or difficult events.",
+    example: "A patient about to undergo surgery researches the procedure, talks to the doctor, and arranges his affairs in advance.",
+    mcq: "A person who learns his father has cancer begins arranging legal matters early — Anticipation"
+  },
+
+  // ========== NEUROTIC ==========
+  {
+    level: "neurotic",
+    levelEn: "Neurotic",
+    name: "Repression",
+    en: "Repression",
+    keyword: ["Unconscious forgetting", "Burying feelings", "Unconscious"],
+    core: "Involuntary and automatic expulsion of painful thoughts, memories, or feelings from conscious awareness into the unconscious.",
+    example: "A person who was abused in childhood has no memory of it, even though family members remember it clearly.",
+    mcq: "A woman has no memory of a rape she suffered, despite the existence of witnesses — Repression"
+  },
+  {
+    level: "neurotic",
+    levelEn: "Neurotic",
+    name: "Displacement",
+    en: "Displacement",
+    keyword: ["Redirecting feelings", "Substitute target", "Punching bag"],
+    core: "Transferring emotions (especially anger) from their true source to a safer or less threatening target.",
+    example: "An employee reprimanded by his boss comes home and yells at his wife and children.",
+    mcq: "A student who fails an exam comes home and kicks his dog — Displacement"
+  },
+  {
+    level: "neurotic",
+    levelEn: "Neurotic",
+    name: "Reaction Formation",
+    en: "Reaction Formation",
+    keyword: ["Opposite feelings", "Exaggerated opposite", "Against the urge"],
+    core: "Expressing feelings that are the complete opposite of one's true repressed feelings, often in an exaggerated manner.",
+    example: "A person who hates his neighbor treats him with exaggerated warmth and gives him frequent gifts.",
+    mcq: "A mother who resents her child displays excessive protectiveness and intense worry over him — Reaction Formation"
+  },
+  {
+    level: "neurotic",
+    levelEn: "Neurotic",
+    name: "Rationalization",
+    en: "Rationalization",
+    keyword: ["Logical justification", "Making excuses", "Justifying failure"],
+    core: "Creating logical and acceptable reasons to justify behaviors or feelings that are actually unacceptable.",
+    example: "A student who fails says: 'The exam was unfair and the teacher hates me,' rather than admitting he didn't study.",
+    mcq: "An employee who is fired says: 'I was too good for that position anyway' — Rationalization"
+  },
+  {
+    level: "neurotic",
+    levelEn: "Neurotic",
+    name: "Isolation of Affect",
+    en: "Isolation of Affect",
+    keyword: ["Separating emotions", "Cold account of pain", "Emotional detachment"],
+    core: "Separating a painful thought from the emotions associated with it. The person discusses tragic events in a cold, analytical way.",
+    example: "A person recounts his mother's death in a calm, tearless voice, as if reading a report.",
+    mcq: "A survivor of a horrific accident describes the details with complete calm and no emotional reaction — Isolation of Affect"
+  },
+  {
+    level: "neurotic",
+    levelEn: "Neurotic",
+    name: "Undoing",
+    en: "Undoing",
+    keyword: ["Erasing the act", "Atonement", "Compensating"],
+    core: "Performing a symbolic act to 'undo' or atone for an unacceptable thought or action.",
+    example: "A person feels guilty for thinking about hurting someone and buys them an expensive gift.",
+    mcq: "A man insults his wife and immediately buys her a large bouquet of flowers — Undoing"
+  },
+  {
+    level: "neurotic",
+    levelEn: "Neurotic",
+    name: "Regression",
+    en: "Regression",
+    keyword: ["Returning to earlier stage", "Childlike behavior", "Under stress"],
+    core: "Reverting to behavioral patterns from earlier developmental stages when facing severe stress or anxiety.",
+    example: "A seven-year-old who was toilet trained returns to using diapers after a new sibling is born.",
+    mcq: "An adult starts thumb-sucking and crying in a childlike way when under severe stress — Regression"
+  },
+
+  // ========== IMMATURE ==========
+  {
+    level: "immature",
+    levelEn: "Immature",
+    name: "Projection",
+    en: "Projection",
+    keyword: ["Attributing your traits to others", "It's not me, it's them", "Common in Paranoia"],
+    core: "Attributing one's own unacceptable feelings, thoughts, or impulses to others instead of acknowledging them in oneself.",
+    example: "A person who hates a colleague says: 'He's the one who hates me and is plotting against me!'",
+    mcq: "A man attracted to another woman accuses his wife of being unfaithful — Projection"
+  },
+  {
+    level: "immature",
+    levelEn: "Immature",
+    name: "Denial",
+    en: "Denial",
+    keyword: ["Rejecting reality", "Refusing the truth", "First reaction"],
+    core: "Refusing to acknowledge a painful or threatening reality, acting as though it never happened.",
+    example: "A mother told of her son's death says: 'No, that's impossible, he's fine, there must be a mistake.'",
+    mcq: "A patient diagnosed with cancer says: 'The doctors are wrong, I'm perfectly healthy' — Denial"
+  },
+  {
+    level: "immature",
+    levelEn: "Immature",
+    name: "Splitting",
+    en: "Splitting",
+    keyword: ["Black or white", "All good or all bad", "Common in Borderline"],
+    core: "Viewing people and things in extreme all-or-nothing terms: either completely good or completely bad, with no middle ground.",
+    example: "A borderline patient says about her doctor: 'You're the best doctor in the world,' then at the next visit: 'You understand nothing and I hate you!'",
+    mcq: "A patient calls a nurse 'my angel' then the next day: 'She is evil and wants to hurt me' — Splitting"
+  },
+  {
+    level: "immature",
+    levelEn: "Immature",
+    name: "Projective Identification",
+    en: "Projective Identification",
+    keyword: ["Projection + provocation", "Making you act as imagined", "Complex"],
+    core: "Projecting feelings onto another person and then behaving in a way that actually provokes that person to act in line with the projection.",
+    example: "A person who believes others will reject him acts aggressively, which ultimately causes them to actually reject him.",
+    mcq: "A patient projects his aggression onto the medical team and then provokes them until they actually become aggressive — Projective Identification"
+  },
+  {
+    level: "immature",
+    levelEn: "Immature",
+    name: "Passive Aggression",
+    en: "Passive Aggression",
+    keyword: ["Hidden anger", "Deliberate delay", "No direct objection"],
+    core: "Expressing aggression indirectly through actions like procrastination, forgetting, and passive resistance.",
+    example: "An employee angry at his boss deliberately delays completing tasks without saying a single word.",
+    mcq: "A student who dislikes his teacher always submits assignments late without a clear reason — Passive Aggression"
+  },
+  {
+    level: "immature",
+    levelEn: "Immature",
+    name: "Somatization",
+    en: "Somatization",
+    keyword: ["Physical pain from psychological stress", "No organic cause", "Conversion"],
+    core: "Converting psychological stress and emotional conflicts into real physical symptoms without any organic cause.",
+    example: "A student experiences severe headaches and stomach pain before every exam, with no physical illness.",
+    mcq: "A woman develops paralysis in her hand after an argument with her husband with no neurological cause — Somatization"
+  },
+  {
+    level: "immature",
+    levelEn: "Immature",
+    name: "Dissociation",
+    en: "Dissociation",
+    keyword: ["Detachment from reality", "Altered state", "Post-trauma"],
+    core: "Detachment from consciousness, identity, or one's surrounding environment as a response to trauma or severe anxiety.",
+    example: "A person who experienced a traumatic accident describes it as though he was watching from outside his body.",
+    mcq: "A soldier after battle has no memory of what happened and doesn't know how he ended up in the hospital — Dissociation"
+  }
+];
+
+let currentFilter = "all";
+let expanded = {};
+
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function toggle(i) {
+  expanded[i] = !expanded[i];
+  render();
+}
+
+function render() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const container = document.getElementById('cardsContainer');
+  const filtered = data.map((d,i) => ({...d, idx:i})).filter(d => {
+    const matchLevel = currentFilter === 'all' || d.level === currentFilter;
+    const matchQ = !q || d.name.toLowerCase().includes(q) || d.en.toLowerCase().includes(q) || d.keyword.some(k => k.toLowerCase().includes(q)) || d.core.toLowerCase().includes(q);
+    return matchLevel && matchQ;
+  });
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="no-results">No results found.</div>';
+    return;
+  }
+
+  container.innerHTML = filtered.map(d => {
+    const isOpen = expanded[d.idx];
+    return `<div class="card ${d.level} ${isOpen ? 'expanded' : ''}" onclick="toggle(${d.idx})">
+      <div class="card-header">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="badge ${d.level}">${d.levelEn}</span>
+            <span class="card-title">${d.name}</span>
+          </div>
+          <div class="card-subtitle">${d.en}</div>
+        </div>
+        <div class="arrow ${isOpen ? 'open' : ''}">▼</div>
+      </div>
+      <div class="card-body ${isOpen ? 'show' : ''}">
+        <div class="section-label">Keywords</div>
+        <div class="keyword-row">${d.keyword.map(k=>`<span class="kw">${k}</span>`).join('')}</div>
+        <div class="section-label">Core Description</div>
+        <div class="section-text">${d.core}</div>
+        <div class="section-label">Real-life Example</div>
+        <div class="example-box">${d.example}</div>
+        <div class="section-label">Exam Example (MCQ)</div>
+        <div class="example-box mcq">${d.mcq}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+render();
+</script>
+</body>
+</html>
